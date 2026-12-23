@@ -67,7 +67,7 @@ pub fn parallel_fastx<F>(filename: &str, nb_threads: usize, task: F)
             }));
         }
         for thread in threads {
-            let _ = thread.join();
+            thread.join().expect("Error: a parsing thread failed");
         }
     });
 
