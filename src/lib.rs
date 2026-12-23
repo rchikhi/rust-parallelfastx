@@ -14,12 +14,15 @@ pub fn parallel_fastx<F>(filename: &str, nb_threads: usize, task: F)
     let mut end_pos : Vec<usize> = Vec::new();
     let mut mmap_chunk = Vec::new();
     let mut big_enough_file = true;
+    // FASTQ quality lines may also start with '@' or '>', but only a true header has a '+' line two lines below
+    let is_fasta = mmap[0] == b'>';
+    let has_plus = |pos: usize| mmap[pos..].split(|&c| c == b'\n').nth(2).map_or(false, |line| line.starts_with(b"+"));
     start_pos.push(0);
     for i in 1..nb_threads
     {
 	let mut start = i*len_file/nb_threads;
 	// adjust starting position of chunk to align with fastq or fasta 
-	while (start < len_file) && (! ((mmap[start] == '@' as u8 || mmap[start] == '>' as u8) && (mmap[start-1] == '\n' as u8 || mmap[start-1] == '\r' as u8))) { start += 1};
+	while (start < len_file) && (! ((mmap[start] == '@' as u8 || mmap[start] == '>' as u8) && (mmap[start-1] == '\n' as u8 || mmap[start-1] == '\r' as u8) && (is_fasta || has_plus(start)))) { start += 1};
         if start >= len_file - 1 { big_enough_file = false; };
 	end_pos.push(start-1);
 	start_pos.push(start);
