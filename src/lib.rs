@@ -24,10 +24,10 @@ pub fn parallel_fastx<F>(filename: &str, nb_threads: usize, task: F)
 	// adjust starting position of chunk to align with fastq or fasta 
 	while (start < len_file) && (! ((mmap[start] == '@' as u8 || mmap[start] == '>' as u8) && (mmap[start-1] == '\n' as u8 || mmap[start-1] == '\r' as u8) && (is_fasta || has_plus(start)))) { start += 1};
         if start >= len_file - 1 { big_enough_file = false; };
-	end_pos.push(start-1);
+	end_pos.push(start);
 	start_pos.push(start);
     }
-    end_pos.push(len_file-1);
+    end_pos.push(len_file);
     for i in 1..nb_threads{
         if start_pos[i] == start_pos[i-1] {
             big_enough_file = false;
